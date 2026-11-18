@@ -1,0 +1,4 @@
+﻿dbt==2.0.11
+mashumaro==3.23
+msgpack==1.2.4
+typing_extensions==4.16.0
