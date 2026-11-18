@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_etudiants_data
+    description: "Inscriptions nettoyées aux parcours Data, à raison d'une ligne par étudiant et par année de début."
+
+    columns:
+      - name: user_id
+        description: "Identifiant étudiant utilisé pour les comptages distincts."
+        data_tests:
+          - not_null
+
+      - name: year_path_started
+        description: "Année de début du parcours."
+        data_tests:
+          - not_null
+
+      - name: gender
+        description: "Genre standardisé en majuscules. NULL indique une valeur non renseignée."

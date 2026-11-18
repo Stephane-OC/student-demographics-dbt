@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: openclassrooms_raw
+    description: "Données brutes fournies par OpenClassrooms pour le projet."
+    database: OC_P8
+    schema: RAW
+
+    tables:
+      - name: etudiants_data
+        identifier: ETUDIANTS_DATA
+        description: "Données d'inscription aux parcours Data de 2022 à 2025."
+
+        columns:
+          - name: USER_ID
+            description: "Identifiant de l'étudiant dans la source."
+          - name: PATH_CATEGORY_NAME
+            description: "Catégorie du parcours suivi."
+          - name: AGE_GROUP
+            description: "Tranche d'âge renseignée dans la source."
+          - name: GENDER
+            description: "Genre renseigné dans la source. Certaines valeurs sont manquantes."
+          - name: REGION
+            description: "Région renseignée dans la source."
+          - name: YEAR_PATH_STARTED
+            description: "Année de début du parcours."
