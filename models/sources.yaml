@@ -24,3 +24,23 @@ sources:
             description: "Région renseignée dans la source."
           - name: YEAR_PATH_STARTED
             description: "Année de début du parcours."
+
+  - name: insee_raw
+    description: "Estimations régionales de population au 1er janvier, édition 2026."
+    database: OC_P8
+    schema: RAW
+
+    tables:
+      - name: population_regions
+        identifier: INSEE_POPULATION_REGIONS
+        description: "Effectifs tous âges et tous sexes pour les 18 régions de 2022 à 2025."
+
+        columns:
+          - name: ANNEE
+            description: "Année de l'estimation au 1er janvier."
+          - name: CODE_REGION
+            description: "Code officiel géographique sur deux caractères."
+          - name: REGION
+            description: "Libellé régional du classeur INSEE."
+          - name: POPULATION
+            description: "Population totale estimée."
