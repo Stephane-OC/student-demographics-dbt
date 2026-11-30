@@ -1,41 +1,14 @@
+![OpenClassrooms — Student Demographics, 2022–2025, dbt + Snowflake](docs/images/student-demographics-banner.png)
+
 # Student Demographics Analytics
 
-This OpenClassrooms project uses dbt and Snowflake to analyze how the demographic profile of students starting Data programs changed from 2022 to 2025. The current pipeline produces annual headcounts and distributions by gender, age group, and region.
+How did the profile of students starting OpenClassrooms Data programs change from 2022 to 2025? This project uses Snowflake and dbt to count students, describe their demographic profiles and compare their regional distribution with INSEE population estimates.
 
-## Current milestone
+The latest full build on the original inputs produced **6 views and passed 8 data tests**. The final analysis CSV contains **152 rows**. If you are taking over an existing installation with both source tables populated, start with the source checks in step 2, then connect with your own login and run steps 3-5.
 
-The internal-data pipeline is implemented and validated. The latest dbt build completed successfully with **three models and three data tests**. All 12 year-and-dimension totals matched the annual headcounts in Snowflake.
+## 1. Set up dbt on Windows
 
-### Pipeline
-
-| Step | File or model | Purpose |
-| --- | --- | --- |
-| Set up Snowflake | `scripts/snowflake/01_setup_snowflake.sql` | Create the `P8_WH` warehouse, the `OC_P8` database, and the `RAW` and `ANALYTICS` schemas. |
-| Import and verify the CSV | `scripts/snowflake/02_verifications_snowflake.sql` | Check the imported table's columns, row count, year range, student-year uniqueness, and missing gender values. |
-| Declare the source | `models/sources.yaml` | Register `OC_P8.RAW.ETUDIANTS_DATA` as the dbt source `openclassrooms_raw.etudiants_data`. |
-| Clean the source | `models/staging/stg_etudiants_data.sql` | Trim text, convert blank strings to SQL `NULL`, standardize the case of gender values, and preserve one row per student and start year. |
-| Validate the staging model | `models/staging/stg_etudiants_data.yml` and `tests/assert_stg_etudiants_data_unique_etudiant_annee.sql` | Check that the student ID and start year are present and that each student-year pair is unique. |
-| Summarize annual headcounts | `models/marts/mart_effectifs_annuels.sql` | Produce one row per year with the student headcount and the count and percentage of missing gender values. |
-| Build demographic distributions | `models/marts/mart_repartition_sociodemographique.sql` | Produce one row per year, dimension, and observed category, with counts and shares of the annual headcount. |
-
-dbt creates the staging model and both marts as views in `OC_P8.ANALYTICS`.
-
-### Validation results
-
-The source contains **4,647 student-year records**, **4,010 distinct students** across the full period, and **1,246 student-year records with missing gender**. Students who start a Data program in multiple years contribute to each relevant annual headcount.
-
-| Start year | Students | Missing gender | Missing gender share |
-| --- | ---: | ---: | ---: |
-| 2022 | 1,696 | 706 | 41.63% |
-| 2023 | 1,150 | 390 | 33.91% |
-| 2024 | 850 | 86 | 10.12% |
-| 2025 | 951 | 64 | 6.73% |
-
-Each distribution uses the full annual headcount as its denominator, including missing values. Missing values form a separate `NULL` group within each dimension. Filter to one dimension at a time when summing counts because each student-year contributes to all three dimensions. The share of missing gender values varies substantially across years, which affects how the gender distributions can be compared.
-
-## Set up dbt on Windows
-
-### 1. Install the prerequisites and open the project
+### Install the prerequisites and open the project
 
 Install [Git for Windows](https://git-scm.com/download/win) and [Python for Windows](https://www.python.org/downloads/windows/). Open PowerShell in a dedicated parent folder for the project. Check that both commands are available.
 
@@ -44,14 +17,14 @@ git --version
 py --version
 ```
 
-Copy the repository's clone URL from GitHub and replace `<repository-url>` below. For an existing checkout, open the folder containing `dbt_project.yml` and continue to step 2.
+Copy the repository's clone URL from GitHub and replace `<repository-url>` below. For an existing checkout, open the folder containing `dbt_project.yml` and continue with the virtual environment instructions below.
 
 ```powershell
 git clone "<repository-url>" student_demographics
 Set-Location .\student_demographics
 ```
 
-### 2. Create a virtual environment and install dbt
+### Create a virtual environment and install dbt
 
 Run these commands from the folder containing `dbt_project.yml`. The virtual environment lives one level above the project. If the parent folder already contains this project's `.venv`, skip the creation command. The requirements file installs the pinned dbt CLI and its dependencies.
 
@@ -63,22 +36,29 @@ py -m venv ..\.venv
 
 The validated project version is **dbt 2.0.11**. The version command verifies the local installation before you configure Snowflake. The explicit executable path runs dbt directly from the project's virtual environment.
 
-## Connect dbt to Snowflake
+## 2. Prepare and check the two sources in Snowflake
 
-### 1. Prepare the source table
+Use a Snowflake account where you can create the project objects or access an existing installation. Open the numbered SQL files in Snowsight. Run setup scripts when setting up a fresh environment. On an existing installation, check the tables before loading a CSV again, since the default load method appends rows.
 
-1. Run `scripts/snowflake/01_setup_snowflake.sql` in Snowsight using the `SYSADMIN` role.
-2. Obtain the source CSV from the OpenClassrooms project materials if you have access. Keep the working copy at `data/raw/student_demographics_raw.csv` and add `/data/raw/` to the project's `.gitignore`. Keep that copy local. A public demo can use clearly labeled synthetic data with the same six columns under `data/sample/`.
-3. Import the source CSV into `OC_P8.RAW.ETUDIANTS_DATA`. Use the OpenClassrooms data dictionary to confirm the columns. Load `USER_ID` as text and `YEAR_PATH_STARTED` as a numeric field.
-4. Run `scripts/snowflake/02_verifications_snowflake.sql` with the `P8_WH` warehouse. The expected counts in that script apply to the original course dataset.
+| Order | File or action | What to check |
+| --- | --- | --- |
+| 01 | `scripts/snowflake/01_setup_snowflake.sql` | Set up warehouse `P8_WH`, database `OC_P8`, and schemas `RAW` and `ANALYTICS` using the project role `SYSADMIN`. |
+| Load students | Obtain `student_demographics_raw.csv` from the course materials if you have access. In Snowsight, choose **Upload local files** and load it into `OC_P8.RAW.ETUDIANTS_DATA`. | Match the CSV header to the six fields below. Keep the local copy under `data/raw/`. |
+| 02 | `scripts/snowflake/02_verifications_snowflake.sql` | Check the student columns, row count, years, unique student-year pairs and missing gender values. |
+| 03 | `scripts/snowflake/03_verifications_regions_openclassrooms.sql` | Inspect the region labels used by OpenClassrooms before matching them to INSEE regions. |
+| 04 | `scripts/snowflake/04_setup_insee.sql` | Prepare `OC_P8.RAW.INSEE_POPULATION_REGIONS` for the population estimates. |
+| Load INSEE | Upload the repository file `data/reference/insee/insee_population_regions_2022_2025.csv` into the table from step 04. | Check the preview maps `ANNEE`, `CODE_REGION`, `REGION` and `POPULATION`. Region codes are two-character text values, including leading zeros. |
+| 05 | `scripts/snowflake/05_verifications_insee.sql` | Expect 72 rows across 2022-2025, with 18 distinct regions per year, including five overseas regions. |
 
-Check that Git ignores the original CSV. The command should display the matching `.gitignore` rule.
+The student input contains `USER_ID` (text), `PATH_CATEGORY_NAME`, `AGE_GROUP`, `GENDER`, `REGION` and `YEAR_PATH_STARTED` (numeric). To reproduce the published counts, use the original course input. A clearly labeled synthetic sample with the same columns can demonstrate the workflow with different results.
+
+Keep the original student CSV local. From the project directory, the following command should show the matching ignore rule. If needed, add `/data/raw/` to the project's `.gitignore`.
 
 ```powershell
 git check-ignore -v -- data/raw/student_demographics_raw.csv
 ```
 
-### 2. Configure the local dbt profile
+## 3. Connect dbt with your own Snowflake login
 
 Create or update `%USERPROFILE%\.dbt\profiles.yml` outside the repository. Replace the placeholders with your Snowflake account identifier and the user's Snowflake `LOGIN_NAME`. The example uses the password-and-MFA method that was validated for the development setup.
 
@@ -107,20 +87,60 @@ $env:DBT_ENV_SECRET_SNOWFLAKE_PASSWORD = [System.Net.NetworkCredential]::new('',
 ..\.venv\Scripts\dbt.exe debug
 ```
 
-## Build and inspect the models
+A new PowerShell session needs its own password variable. If you already use the project's local encrypted password file on this Windows account, you can replace the `Read-Host` line with the following command. Then run the environment-variable assignment and `dbt debug` above in the same terminal. Someone setting up their own machine can use the masked prompt.
 
 ```powershell
-..\.venv\Scripts\dbt.exe build --select "+mart_repartition_sociodemographique"
-..\.venv\Scripts\dbt.exe show --inline "select * from {{ ref('mart_effectifs_annuels') }} order by annee"
-..\.venv\Scripts\dbt.exe show --inline "select annee, axe, sum(nb_etudiants) as nb_etudiants from {{ ref('mart_repartition_sociodemographique') }} group by annee, axe order by annee, axe" --limit 12
+$snowflakePassword = Get-Content -LiteralPath "$env:USERPROFILE\.dbt\snowflake-password.dpapi" | ConvertTo-SecureString
 ```
 
-With the supplied CSV, the build should report six successes. The last query should show the annual headcount three times for each year, once each for `genre`, `tranche_age`, and `region`.
+## 4. Build and validate the models
 
-## Next milestone
+From the directory containing `dbt_project.yml`, run the full build once the connection test succeeds.
 
-1. Select and document an official INSEE dataset for regional population comparisons.
-2. Match student region labels to INSEE region codes and verify that the years and geographic coverage are comparable.
-3. Add the INSEE source and comparison model to dbt, then validate the geographic mapping and comparison denominators.
+```powershell
+..\.venv\Scripts\dbt.exe build
+```
 
-The remaining project deliverables include documenting the data protection decisions, preparing the final analysis CSV, and summarizing the findings in a presentation of up to 15 slides.
+With the original inputs, expect **14 successes**. The two source declarations in `models/sources.yaml` point dbt to the tables in `RAW`. The build creates the following views in `OC_P8.ANALYTICS`.
+
+| Model | What one row represents |
+| --- | --- |
+| `stg_etudiants_data` | One student and start year, with text cleaned and blank values standardized. |
+| `stg_insee_population_regions` | One INSEE region and year, with its region code and population. |
+| `mart_effectifs_annuels` | One year, including student headcount and missing gender. |
+| `mart_repartition_sociodemographique` | One year, dimension and observed category, with a count and share. |
+| `mart_comparaison_regionale` | One metropolitan region and year, with student share, population share and their difference in percentage points. |
+| `mart_export_analyse` | One aggregate result for annual headcount, demographic profile or regional comparison. This view feeds the final CSV. |
+
+The eight tests check two required student fields, uniqueness per student and year, INSEE coverage, student-region matching, regional totals, small groups in the export, and reconciliation of exported profile counts. Both inputs are loaded into Snowflake directly. The project therefore uses no dbt seeds or snapshots.
+
+### Student headcounts
+
+The source contains **4,647 student-year records**, **4,010 distinct students** across the full period, and **1,246 student-year records with missing gender**. Students who start a Data program in multiple years contribute to each relevant annual headcount.
+
+| Start year | Students | Missing gender | Missing gender share |
+| --- | ---: | ---: | ---: |
+| 2022 | 1,696 | 706 | 41.63% |
+| 2023 | 1,150 | 390 | 33.91% |
+| 2024 | 850 | 86 | 10.12% |
+| 2025 | 951 | 64 | 6.73% |
+
+In the demographic distribution mart, each distribution uses the full annual headcount as its denominator, including missing values. Missing values form a separate `NULL` group within each dimension. Filter to one dimension at a time when summing counts because each student-year contributes to all three dimensions. The share of missing gender values varies substantially across years, which affects how the gender distributions can be compared.
+
+## 5. Download the final analysis CSV
+
+1. Open `scripts/snowflake/06_export_analyse.sql` in Snowsight with warehouse `P8_WH`.
+2. Run the first query to check the row counts below.
+3. Select and run the **last SELECT** in the script. Its result contains all 12 export columns. In **Results**, use the download arrow and choose **CSV**.
+4. Save the file as `analyse_demographique_2022_2025.csv`. For local charts or a project handover, a convenient location is `../exports/`, alongside the repository folder.
+
+| Value of `ANALYSE` | Expected rows | How to use it |
+| --- | ---: | --- |
+| `effectifs_annuels` | 4 | Plot the number of students by start year. |
+| `profil_etudiants` | 96 | Filter to one `AXE` at a time, such as `genre`, `tranche_age` or `region`. Each uses the full annual cohort. |
+| `comparaison_regionale` | 52 | Compare the 13 metropolitan regions for each of the four years. |
+| **Total** | **152** | Excludes the CSV header. |
+
+For the regional comparison, both shares use metropolitan totals. OpenClassrooms groups overseas regions together, while INSEE records them separately. Corsica remains in the comparison even when its student count is zero. A positive `ECART_POINTS` means the region accounts for a larger share of metropolitan students than of the metropolitan population. The INSEE benchmark includes all ages. Percentage columns already use a 0-100 scale.
+
+For a handover, share the queries and tests so the next person can reproduce the export with their own access. The analysis CSV contains aggregated results. Keep it local for the presentation unless the course's distribution terms permit publication.
