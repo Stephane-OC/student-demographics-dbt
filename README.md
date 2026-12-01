@@ -1,10 +1,10 @@
-![OpenClassrooms — Student Demographics, 2022–2025, dbt + Snowflake](docs/images/student-demographics-banner.png)
-
 # Student Demographics Analytics
+
+![OpenClassrooms student demographics project, 2022-2025](docs/images/student-demographics-banner.png)
 
 How did the profile of students starting OpenClassrooms Data programs change from 2022 to 2025? This project uses Snowflake and dbt to count students, describe their demographic profiles and compare their regional distribution with INSEE population estimates.
 
-The latest full build on the original inputs produced **6 views and passed 8 data tests**. The final analysis CSV contains **152 rows**. If you are taking over an existing installation with both source tables populated, start with the source checks in step 2, then connect with your own login and run steps 3-5.
+The latest full build on the original inputs produced **6 views and passed 8 data tests**. The final analysis CSV contains **152 rows**. If you are taking over an existing installation with both source tables populated, start with the source checks in step 2, then connect with your own login and run steps 3-6.
 
 ## 1. Set up dbt on Windows
 
@@ -144,3 +144,16 @@ In the demographic distribution mart, each distribution uses the full annual hea
 For the regional comparison, both shares use metropolitan totals. OpenClassrooms groups overseas regions together, while INSEE records them separately. Corsica remains in the comparison even when its student count is zero. A positive `ECART_POINTS` means the region accounts for a larger share of metropolitan students than of the metropolitan population. The INSEE benchmark includes all ages. Percentage columns already use a 0-100 scale.
 
 For a handover, share the queries and tests so the next person can reproduce the export with their own access. The analysis CSV contains aggregated results. Keep it local for the presentation unless the course's distribution terms permit publication.
+
+## 6. Reproduce the five charts in Snowflake
+
+After building the dbt views, open each SQL file below in a separate Snowsight Workspace tab. Run its SELECT with **Ctrl + Enter**. Check the columns in **Table**, then switch to **Chart**. All five queries read `OC_P8.ANALYTICS.MART_EXPORT_ANALYSE` directly. You can reproduce the visuals without uploading the exported CSV.
+
+| Question and SQL file | Chart settings | Check the result |
+| --- | --- | --- |
+| How did annual student counts change? [07 · Annual headcounts](scripts/snowflake/07_graphique_effectifs_annuels.sql) | **Line chart**. X = `ANNEE` in ascending order, Y = `NB_ETUDIANTS`. Group by = None. | From left to right the values are **1,696 → 1,150 → 850 → 951**. The decline through 2024 is followed by a rebound of 101 students in 2025. |
+| How did the age profile change? [08 · Age groups](scripts/snowflake/08_graphique_tranches_age.sql) | **Stacked bar chart**. X = `ANNEE`, Y = `PCT_ETUDIANTS`, Aggregate = Sum, Group by = `TRANCHE_AGE`. | Expect four bars and eight age groups. Each bar totals approximately 100% after rounding. Use one colour per age group and retain the legend. |
+| How complete was gender reporting? [09 · Missing gender](scripts/snowflake/09_graphique_genre_non_renseigne.sql) | **Line chart**. X = `ANNEE`, Y = `PCT_GENRE_NON_RENSEIGNE`. Group by = None. | The missing share fell from **41.63%** in 2022 to **6.73%** in 2025. See chart 11 for the full distribution. |
+| Which metropolitan regions were over- or under-represented in 2025? [10 · Regional gaps](scripts/snowflake/10_graphique_ecarts_regionaux_2025.sql) | **Bar chart**. Set X = `REGION` and Y = `ECART_POINTS`, then enable **Flip orientation**. Keep zero visible. Disable **Abbreviate large numbers** for decimal labels. | Expect 13 bars. Île-de-France accounts for **41.82%** of metropolitan students and **18.85%** of the metropolitan population, a gap of **+22.97 percentage points**. |
+| How did the gender distribution change? [11 · Gender distribution](scripts/snowflake/11_graphique_repartition_genre.sql) | **Stacked bar chart**. X = `ANNEE`, Y = `PCT_ETUDIANTS`, Aggregate = Sum, Group by = `GENRE`. | Expect one bar per year, totalling about 100%. Keep `Non renseigné` in each cohort. Its segment should match the percentage in chart 09 for the same year. |
+
