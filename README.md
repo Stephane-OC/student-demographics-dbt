@@ -1,5 +1,7 @@
 # Student Demographics Analytics
 
+[Version française](./README.fr.md)
+
 ![OpenClassrooms student demographics project, 2022-2025](docs/images/student-demographics-banner.png)
 
 How did the profile of students starting OpenClassrooms Data programs change from 2022 to 2025? This project uses Snowflake and dbt to count students, describe their demographic profiles and compare their regional distribution with INSEE population estimates.
@@ -156,4 +158,3 @@ After building the dbt views, open each SQL file below in a separate Snowsight W
 | How complete was gender reporting? [09 · Missing gender](scripts/snowflake/09_graphique_genre_non_renseigne.sql) | **Line chart**. X = `ANNEE`, Y = `PCT_GENRE_NON_RENSEIGNE`. Group by = None. | The missing share fell from **41.63%** in 2022 to **6.73%** in 2025. See chart 11 for the full distribution. |
 | Which metropolitan regions were over- or under-represented in 2025? [10 · Regional gaps](scripts/snowflake/10_graphique_ecarts_regionaux_2025.sql) | **Bar chart**. Set X = `REGION` and Y = `ECART_POINTS`, then enable **Flip orientation**. Keep zero visible. Disable **Abbreviate large numbers** for decimal labels. | Expect 13 bars. Île-de-France accounts for **41.82%** of metropolitan students and **18.85%** of the metropolitan population, a gap of **+22.97 percentage points**. |
 | How did the gender distribution change? [11 · Gender distribution](scripts/snowflake/11_graphique_repartition_genre.sql) | **Stacked bar chart**. X = `ANNEE`, Y = `PCT_ETUDIANTS`, Aggregate = Sum, Group by = `GENRE`. | Expect one bar per year, totalling about 100%. Keep `Non renseigné` in each cohort. Its segment should match the percentage in chart 09 for the same year. |
-
