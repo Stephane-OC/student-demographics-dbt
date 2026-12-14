@@ -1,9 +1,15 @@
 -- =====================================================================
 -- 08 | Répartition des étudiants par tranche d'âge
 -- =====================================================================
--- Objectif : comparer la composition des cohortes d'une année à l'autre
--- Graphique : barres empilées par année, colorées par tranche d'âge
--- PCT_ETUDIANTS est déjà exprimé sur une échelle de 0 à 100
+-- Objectif : comparer la répartition des âges entre les cohortes
+-- Snowsight : exécuter le SELECT, puis Results > Chart
+-- Chart type : Stacked bar chart
+-- X-axis : ANNEE | Y-axis : PCT_ETUDIANTS
+-- Aggregate : Sum | Group by : TRANCHE_AGE
+-- Format > X-axis label : Année de début du parcours
+-- Format > Y-axis label : Part des étudiants (%)
+-- Color : Custom... | Data labels : On
+-- Une couleur par tranche. Chaque barre totalise environ 100 %
 -- =====================================================================
 
 SELECT

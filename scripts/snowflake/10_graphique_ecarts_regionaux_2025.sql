@@ -1,10 +1,16 @@
 -- =====================================================================
 -- 10 | Écarts de représentation régionale en 2025
 -- =====================================================================
--- Objectif : comparer, pour chaque région de France métropolitaine,
--- sa part parmi les étudiants à sa part dans la population INSEE
--- L'écart correspond à la part des étudiants moins celle de la population
--- Graphique : barres par région, triées par écart décroissant, en points
+-- Objectif : comparer les parts étudiantes et Insee en métropole
+-- Snowsight : exécuter le SELECT, puis Results > Chart
+-- Chart type : Bar chart
+-- X-axis : REGION | Y-axis : ECART_POINTS
+-- Aggregate : Sum | Group by : None
+-- Format > X-axis label : Région
+-- Format > Y-axis label : Écart (points)
+-- Flip orientation : On | Data labels : On
+-- Format > Abbreviate large numbers : Off
+-- Écart en points = part étudiante moins part Insee
 -- =====================================================================
 
 SELECT

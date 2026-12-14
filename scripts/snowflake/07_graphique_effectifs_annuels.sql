@@ -1,10 +1,15 @@
 -- =====================================================================
 -- 07 | Évolution des effectifs annuels
 -- =====================================================================
--- Objectif : suivre le nombre d'étudiants ayant commencé un parcours
--- Data chaque année entre 2022 et 2025
--- Graphique : courbe, avec ANNEE en X et NB_ETUDIANTS en Y
--- L'année est convertie en texte pour être utilisée comme catégorie
+-- Objectif : suivre les entrées en parcours Data de 2022 à 2025
+-- Snowsight : exécuter le SELECT, puis Results > Chart
+-- Chart type : Line chart
+-- X-axis : ANNEE | Y-axis : NB_ETUDIANTS
+-- Aggregate : Sum | Group by : None
+-- Format > X-axis label : Année de début du parcours
+-- Format > Y-axis label : Nombre d'étudiants
+-- Fill : On | Format > Abbreviate large numbers : Off
+-- TO_VARCHAR permet de traiter l'année comme une catégorie
 -- =====================================================================
 
 SELECT
